@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run website",
+      "detail": "Serves the website at http://127.0.0.1:5173/",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^(ERROR) (.*)$", "file": 1, "message": 2 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting up http-server",
+          "endsPattern": "Hit CTRL-C to stop the server"
+        }
+      }
+    },
+    {
+      "label": "Check everything",
+      "detail": "The same checks that run on GitHub",
+      "type": "npm",
+      "script": "check",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Quick tests",
+      "type": "npm",
+      "script": "test:quick",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Format all files",
+      "type": "npm",
+      "script": "format",
+      "problemMatcher": []
+    }
+  ]
+}
