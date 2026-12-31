@@ -1,0 +1,392 @@
+/* The timer: ring, time inputs, buttons, alarm banner and sound picker. */
+
+/* Timer Display */
+.timer-display {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.5vh, 16px);
+  z-index: 10;
+}
+
+.timer-display.active {
+  display: flex;
+}
+
+.timer-ring-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 340px;
+  height: 340px;
+}
+
+.timer-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.ring-bg {
+  fill: none;
+  stroke: var(--text-secondary);
+  opacity: 0.25;
+  stroke-width: 2;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: opacity 0.3s ease;
+}
+
+.ring-progress.alarm-pulse {
+  animation: ringPulse 1s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.timer-units-col {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  transition: transform 0.2s ease;
+}
+
+.timer-units {
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 0.4vw, 8px);
+}
+
+.timer-unit {
+  display: flex;
+  align-items: center;
+  gap: clamp(1px, 0.2vw, 4px);
+}
+
+.unit-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 0.4vw, 8px);
+}
+
+.unit-value {
+  font-family: inherit;
+  font-size: clamp(40px, 7vw, 84px);
+  font-weight: 300;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+  text-align: center;
+  width: 2ch;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding: 0;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.unit-value::-webkit-outer-spin-button,
+.unit-value::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.unit-value:focus {
+  color: var(--accent);
+}
+
+.unit-label {
+  font-size: clamp(11px, 0.9vw, 14px);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+
+.unit-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: clamp(18px, 1.8vw, 24px);
+  cursor: pointer;
+  width: clamp(26px, 2vw, 34px);
+  height: clamp(26px, 2vw, 34px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.6;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease;
+  line-height: 1;
+  font-family: inherit;
+}
+
+.unit-btn:hover:not(:disabled) {
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+.unit-btn:disabled {
+  opacity: 0.15;
+  cursor: not-allowed;
+}
+
+.timer-colon {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3px, 0.4vw, 6px);
+  padding-bottom: clamp(12px, 1.2vw, 18px);
+}
+
+.timer-colon span {
+  width: clamp(6px, 0.5vw, 8px);
+  height: clamp(6px, 0.5vw, 8px);
+  border-radius: 50%;
+  background: var(--text-primary);
+  opacity: 0.8;
+}
+
+.timer-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 10;
+}
+
+.timer-alarm-banner {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.timer-alarm-banner.active {
+  display: flex;
+}
+
+.timer-sound-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 22px;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.timer-sound-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.timer-sound-select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 4px;
+  cursor: pointer;
+  max-width: 40vw;
+}
+
+.timer-sound-select:focus {
+  outline: none;
+}
+
+.timer-sound-select option {
+  background: #1a1a1a;
+  color: white;
+}
+
+.timer-sound-preview-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background 0.2s ease,
+    transform 0.1s ease;
+}
+
+.timer-sound-preview-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.timer-sound-preview-btn:active {
+  transform: scale(0.92);
+}
+
+.timer-icon-btn {
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.15s ease,
+    background 0.2s ease,
+    filter 0.2s ease;
+}
+
+.timer-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.timer-icon-btn.reset {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  backdrop-filter: blur(10px);
+}
+
+.timer-icon-btn.reset:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.timer-icon-btn.play {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg-primary);
+}
+
+.timer-icon-btn.play:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.timer-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Unused: left over from earlier versions of the timer. See docs/known-issues.md. */
+.timer-input {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.time-input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.time-input-group label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.time-input-group input {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-family: 'Roboto Mono', monospace;
+  font-size: 16px;
+  text-align: center;
+}
+
+.time-input-group input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.button-group {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--bg-primary);
+  border-color: var(--accent);
+}
+
+.btn.primary:hover {
+  opacity: 0.9;
+}
+
+.mode-content {
+  display: none;
+}
+
+.mode-content.active {
+  display: block;
+}
