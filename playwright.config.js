@@ -14,14 +14,25 @@ export default defineConfig({
   },
   projects: [
     {
+      // The files as you edit them.
       name: 'source',
       use: { baseURL: 'http://127.0.0.1:4173/' },
+    },
+    {
+      // The files that get published, under the same /clock/ path as the live website.
+      name: 'published',
+      use: { baseURL: 'http://127.0.0.1:4174/clock/' },
     },
   ],
   webServer: [
     {
       command: 'npx http-server . -a 127.0.0.1 -p 4173 -c-1 -s',
       url: 'http://127.0.0.1:4173/',
+      reuseExistingServer: false,
+    },
+    {
+      command: 'node scripts/build-site.js && npx http-server dist -a 127.0.0.1 -p 4174 -c-1 -s',
+      url: 'http://127.0.0.1:4174/clock/',
       reuseExistingServer: false,
     },
   ],

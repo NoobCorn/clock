@@ -9,10 +9,15 @@
   },
   "scripts": {
     "dev": "http-server . -a 127.0.0.1 -p 5173 -c-1",
+    "build": "node scripts/build-site.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "playwright test"
+    "test": "npm run test:unit && npm run test:browser",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:browser": "playwright test",
+    "test:quick": "npm run test:unit && playwright test --project=source",
+    "check": "npm run lint && npm run format:check && npm test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
