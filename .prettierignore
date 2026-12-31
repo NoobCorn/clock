@@ -2,6 +2,3 @@ dist/
 playwright-report/
 test-results/
 package-lock.json
-
-# Not split up yet: formatted when the restructuring moves its code into src/
-index.html

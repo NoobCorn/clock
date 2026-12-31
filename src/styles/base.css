@@ -43,6 +43,11 @@ body.gradient-radial {
   background: radial-gradient(circle, var(--gradient-1) 0%, var(--gradient-2) 100%);
 }
 
+/* Removed by src/main.js once the saved theme is applied. */
+.app-loading body {
+  display: none;
+}
+
 @keyframes gradientShift {
   0%,
   100% {
