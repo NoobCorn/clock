@@ -37,7 +37,11 @@ export function setupAppearance() {
   });
 }
 
+/** Shows the saved theme and font, or the first ones (Midnight, Inter) if they do not exist. */
 export function applyAppearance() {
+  if (!THEMES.some((t) => t.name === state.theme)) state.theme = THEMES[0].name;
+  if (!FONTS.some((f) => f.name === state.font)) state.font = FONTS[0].name;
+
   selectTheme(state.theme);
   selectFont(state.font);
   applyThemeBackground();
